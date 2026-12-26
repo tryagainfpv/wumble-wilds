@@ -1,0 +1,1 @@
+import { open } from './lib.mjs'; for (const [a,n] of [[0,24],[24,16],[40,10]]) { const { p, close } = await open({ url: `tools/dir_sheet.html?a=${a}&n=${n}`, w: 1500, h: 900 }); await p.screenshot({ path: `shots/dir_sheet${a}.png` }); await close(); }

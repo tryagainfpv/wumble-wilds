@@ -1,0 +1,7 @@
+// Drive the real game. node tools/shot.mjs script.json   or   echo '[...]' | node tools/shot.mjs -
+// Steps: {"eval":"js run in page, G is global"} | {"pad":{"ls":[0,-1],"b":{"RT":1}},"t":1.5} hold inputs for t game seconds (stick y -1 = forward) | {"t":2} just run | {"shot":"name"} draws one frame to shots/name.png | {"tp":[x,z]} teleport. The game starts frozen on a fresh save at the title; {"start":true} enters play.
+import fs from 'fs'; import { open } from './lib.mjs';
+const s = JSON.parse(fs.readFileSync(process.argv[2] === '-' ? 0 : process.argv[2], 'utf8')); const { p, close } = await open();
+try { for (const q of s) { if (q.start) await p.evaluate(() => G.hud.start(true)); if (q.tp) await p.evaluate(([x, z]) => G.player.teleport(x, z), q.tp); if (q.eval) { const r = await p.evaluate(q.eval); if (r !== undefined) console.log('=>', JSON.stringify(r)); }
+  if (q.pad || q.t) await p.evaluate(([pad, t]) => { window.__pad = pad || {}; for (let i = 0; i < Math.round((t || .05) * 30); i++) G.step(1 / 30); window.__pad = {}; G.step(1 / 30); }, [q.pad, q.t]);
+  if (q.shot) { const n = await p.evaluate(() => { G.draw(); return { calls: G.renderer.info.render.calls, tris: G.renderer.info.render.triangles }; }); await p.screenshot({ path: `shots/${q.shot}.png`, timeout: 120000 }); console.log('shot', q.shot, JSON.stringify(n)); } } const e = await p.evaluate(() => __errs); if (e.length) console.log('ERRORS', e.join('\n')); } finally { await close(); }

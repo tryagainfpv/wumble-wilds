@@ -1,0 +1,16 @@
+{
+  "name": "wumble",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.html","type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1"
+  }
+}

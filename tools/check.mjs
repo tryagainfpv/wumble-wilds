@@ -1,0 +1,1 @@
+import { open } from './lib.mjs'; const { p, close } = await open(); try { await p.evaluate(() => { G.hud.start(true); for (let i = 0; i < 90; i++) G.step(1 / 30); G.draw(); }); const e = await p.evaluate(() => __errs); console.log(e.length ? e.join('\n') : 'OK, boots clean'); } finally { await close(); }

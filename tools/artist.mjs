@@ -1,0 +1,3 @@
+// node tools/artist.mjs out.png cols ids|all|a:b [yaw] [w] [h] [piece]
+import { open } from './lib.mjs'; const [out, cols, ids, yaw = .6, w = 1600, h = 1000, piece, fn] = process.argv.slice(2);
+const o = await open({ url: `tools/artist.html?w=${w}&h=${h}`, w: +w, h: +h, ready: 'window.READY' }); try { console.log(await o.p.evaluate(([ids, c, y, piece, fn]) => ids === 'town' ? town() : sheet(ids === 'all' ? SP : /^\d+:\d+$/.test(ids) ? SP.slice(...ids.split(':').map(Number)) : ids.split(','), +c, +y, piece ? { piece: 1, fn, pitch: .35 } : {}), [ids, cols, yaw, piece, fn])); await o.p.screenshot({ path: out }); } finally { await o.close(); }

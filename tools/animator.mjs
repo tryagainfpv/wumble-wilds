@@ -1,0 +1,4 @@
+// node tools/animator.mjs out.png '<js returning dataURL>' [more pairs...]
+import fs from 'fs'; import { open } from './lib.mjs'; const a = process.argv.slice(2); const { p, close } = await open({ url: 'tools/animator.html', w: 960, h: 540, ready: 'window.READY' });
+const wavs = async () => { for (const k of await p.evaluate(() => Object.keys(window.pcm || {}))) fs.writeFileSync('/tmp/an/' + k + '.raw', Buffer.from(await p.evaluate(k => pcm[k], k), 'base64')); };
+try { for (let i = 0; i < a.length; i += 2) { const t = Date.now(), r = await p.evaluate(a[i + 1].endsWith('.js') ? fs.readFileSync(a[i + 1], 'utf8') : a[i + 1]); if (typeof r === 'string' && r.startsWith('data:')) fs.writeFileSync(a[i], Buffer.from(r.split(',')[1], 'base64')); else console.log(a[i], JSON.stringify(r)); console.log(a[i], Date.now() - t, 'ms'); } await wavs(); } finally { await close(); }

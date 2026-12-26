@@ -1,0 +1,8 @@
+// injected into the page: a pretend child holding the pad
+window.B = { step(n = 1, pad = {}) { window.__pad = pad; for (let i = 0; i < n; i++) G.step(1 / 30); }, tap(b, n = 1) { for (let i = 0; i < n; i++) { B.step(2, { b: { [b]: 1 } }); B.step(3); } },
+  walk(x, z, near = 1, max = 60) { let t = 0; const P = G.player; while (Math.hypot(P.pos.x - x, P.pos.z - z) > near && t++ < max * 30) { P.camYaw = Math.atan2(x - P.pos.x, z - P.pos.z); const d = Math.hypot(P.pos.x - x, P.pos.z - z); B.step(1, { ls: [0, d < 2 ? -.5 : -1] }); } B.step(4); return t < max * 30; },
+  // stand so the build cursor lands at a point: stand 4.2 m south of it looking north
+  put(x, z, face = Math.PI) { const P = G.player; P.pos.set(x - Math.sin(face) * 4.2, G.base.floorAt(x, z, 7) > 0 ? P.pos.y : G.base.home, z - Math.cos(face) * 4.2); P.yaw = face; P.camYaw = face; P.vel.set(0, 0, 0); B.step(1); },
+  sel(pid) { G.base.setPick(pid); }, place(pid, x, z, face) { B.sel(pid); B.put(x, z, face); const n = G.S.pieces.length; B.tap('A'); return G.S.pieces.length > n; },
+  gather(res, want, max = 40) { let k = 0; while (G.S.res[res] < want && k++ < max) { const n = G.world.nodeNear(G.player.pos.x, G.player.pos.z, 130, res); if (!n) return 'none'; if (!B.walk(n.x, n.z, 2.6, 25)) G.player.teleport(n.x + 2, n.z); B.tap('X'); B.step(75); } return G.S.res[res]; },
+  st() { return { t: +G.time.toFixed(0), tut: G.S.tut, idea: G.tut.idea, mode: G.mode, res: Object.values(G.S.res).join('/'), pcs: G.S.pieces.length, bud: G.S.buddies.map(b => b.sp + ':' + b.at).join(), pos: G.player.pos.toArray().map(v => +v.toFixed(1)).join() }; } };
