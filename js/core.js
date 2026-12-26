@@ -1,12 +1,12 @@
 // Shared state, events, controller input, saving, speech.
 import * as THREE from 'three';
-import { BY_ID, statsAt } from './data.js';
+import { BY_ID, statsAt, LEVEL_CAP, WAVES } from './data.js';
 export const G = window.G = { THREE, time: 0, dt: 0, mode: 'title', offers: [] };
 const L = {}; G.on = (n, f) => (L[n] ||= []).push(f); G.emit = (n, d) => { for (const f of L[n] || []) f(d); };
 
 // ---- save ----
-const KEY = 'wumble-wilds-1';
-const fresh = () => ({ v: 1, res: { wood: 0, stone: 0, berry: 0, gem: 0, treat: 0 }, buddies: [], party: [], active: 0, pieces: [], bosses: {}, seen: {}, tut: 0, pos: [0, 12], uid: 1, opts: { voice: true, music: 1, quality: 1, invertY: false } });
+const KEY = 'wumble-wilds-2' /* version 2 is a much longer game, so everybody starts fresh */;
+const fresh = () => ({ v: 2, stars: 1, given: {}, res: { wood: 0, stone: 0, berry: 0, gem: 0, treat: 0 }, buddies: [], party: [], active: 0, pieces: [], bosses: {}, seen: {}, tut: 0, pos: [0, 12], uid: 1, opts: { voice: true, music: 1, quality: 1, invertY: false } });
 G.S = fresh();
 G.hasSave = () => { try { return !!localStorage.getItem(KEY); } catch { return false; } };
 // an old or damaged save must never stop the game: keep every good part, drop the rest
@@ -17,14 +17,18 @@ export function mend(s) { const f = fresh(), o = { ...f, ...s }; o.res = { ...f.
   if ('rooms' in o) o.rooms = arr(s.rooms).filter(q => [q.x, q.z, q.y].every(Number.isFinite) && Math.hypot(q.x, q.z) < 120 && q.y >= 0 && q.y <= 14).map(q => ({ ...q, c: q.c ? 1 : 0, d: Math.round(num(q.d, 0)) & 3 }));
   ids.clear(); top = 0; o.buddies = arr(s.buddies).filter(b => Object.hasOwn(BY_ID, b.sp)); for (const b of o.buddies) { b.uid = fresh1(b.uid); b.lvl = Math.round(num(b.lvl, 1, 1, 50)); b.xp = num(b.xp, 0, 0); const m = statsAt(BY_ID[b.sp], b.lvl).hp; b.hp = num(b.hp, m, 0, m); if ('acc' in b) b.acc = num(b.acc, 0, 0, 1e6); if ('load' in b) b.load = num(b.load, 0, 0, 1e6); } o.uid = Math.max(num(o.uid, 1), top + 1);
   const by = new Map(o.buddies.map(b => [b.uid, b])); o.party = [...new Set(Array.isArray(s.party) ? s.party : [])].filter(u => by.has(u) && BY_ID[by.get(u).sp].role === 'fight').slice(0, 4); const inP = new Set(o.party); for (const b of o.buddies) b.at = inP.has(b.uid) ? 'party' : pids.has(b.at) ? b.at : 'box'; if (!o.party.length) { const b = o.buddies.find(b => BY_ID[b.sp].role === 'fight'); if (b) { b.at = 'party'; o.party = [b.uid]; } }
-  o.active = Math.round(num(o.active, 0, 0, Math.max(0, o.party.length - 1))); o.tut = num(o.tut, 0, 0); if (o.goal && !Object.hasOwn(BY_ID, o.goal)) o.goal = null; const p = Array.isArray(s.pos) ? s.pos : []; o.pos = [num(p[0], 0, -2950, 2950), num(p[1], 12, -2950, 2950)]; return o; }
-G.load = () => { let raw = null; try { raw = localStorage.getItem(KEY); if (!raw) return false; const s = JSON.parse(raw); if (s?.v === 1) { G.S = mend(s); return true; } } catch {} try { if (raw) localStorage.setItem(KEY + '-old', raw); } catch {} return false; };
+  o.active = Math.round(num(o.active, 0, 0, Math.max(0, o.party.length - 1))); o.tut = num(o.tut, 0, 0); o.stars = Math.round(num(o.stars, 1, 1, 10)); { const v = obj(s.given); o.given = {}; for (const k in f.res) if (v[k]) o.given[k] = Math.floor(num(v[k], 0, 0)); } if (o.goal && !Object.hasOwn(BY_ID, o.goal)) o.goal = null; const p = Array.isArray(s.pos) ? s.pos : []; o.pos = [num(p[0], 0, -2950, 2950), num(p[1], 12, -2950, 2950)]; return o; }
+G.load = () => { let raw = null; try { raw = localStorage.getItem(KEY); if (!raw) return false; const s = JSON.parse(raw); if (s?.v === 2) { G.S = mend(s); return true; } } catch {} try { if (raw) localStorage.setItem(KEY + '-old', raw); } catch {} return false; };
 G.save = () => { try { if (G.player) G.S.pos = [G.player.pos.x, G.player.pos.z]; localStorage.setItem(KEY, JSON.stringify(G.S)); } catch {} };
 G.reset = () => { const o = G.S.opts; G.S = fresh(); G.S.opts = o; };
 G.canPay = c => Object.entries(c).every(([k, n]) => G.S.res[k] >= n);
 G.addRes = (k, n) => { G.S.res[k] = Math.max(0, (G.S.res[k] || 0) + n); if (n > 0) G.emit('gathered', { res: k, n }); };
 G.pay = c => { if (!G.canPay(c)) return false; for (const k in c) G.addRes(k, -c[k]); return true; };
-G.newBuddy = (sp, lvl = 1) => { const s = BY_ID[sp], b = { uid: G.S.uid++, sp, lvl, xp: 0, hp: statsAt(s, lvl).hp, at: 'box' }; G.S.buddies.push(b); if (s.role === 'fight' && G.S.party.length < 4) { b.at = 'party'; G.S.party.push(b.uid); } G.S.seen[sp] = true; return b; };
+// how strong home lets everybody be, and which bosses are awake
+G.cap = () => LEVEL_CAP[G.S.stars] || 5;
+G.caught = () => Object.keys(G.S.bosses).length;
+G.awake = id => { const w = WAVES.find(w => w.ids.includes(id)); return !w || G.caught() >= w.need; };
+G.newBuddy = (sp, lvl = 1) => { lvl = Math.min(lvl, G.cap()); const s = BY_ID[sp], b = { uid: G.S.uid++, sp, lvl, xp: 0, hp: statsAt(s, lvl).hp, at: 'box' }; G.S.buddies.push(b); if (s.role === 'fight' && G.S.party.length < 4) { b.at = 'party'; G.S.party.push(b.uid); } G.S.seen[sp] = true; return b; };
 G.maxHp = b => statsAt(BY_ID[b.sp], b.lvl).hp;
 G.buddy = uid => G.S.buddies.find(b => b.uid === uid);
 

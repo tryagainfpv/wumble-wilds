@@ -1,0 +1,25 @@
+// How long is the game? A pretend 6-year-old plays through the Home Tree's stars. node tools/logic_econ.mjs
+import { GROW, LEVEL_CAP, JOBS, PIECES, SPECIES, WAVES } from '../js/data.js'; const cost = Object.fromEntries(PIECES.map(p => [p.id, p.cost]));
+const TRAIN = l => 40 + l * 8, BOSS = SPECIES.filter(s => s.boss).sort((a, b) => a.level - b.level), SESSION = 45, AWAY = 12, T0 = +process.argv[2] || .5; // T0 = how much of his time does something useful
+const R = { wood: 0, stone: 0, berry: 0, gem: 0, treat: 0 }, HAND = { wood: 55, stone: 50, berry: 40, gem: 18 }; // things a minute by hand when he is really at it
+const N = 30, sum = {}; let tot = 0; for (let run = 0; run < N; run++) { for (const k in R) R[k] = 0;
+let t = 9, starAt = 9; const team = [3, 2, 2, 1], given = {}; let stars = 1, caught = 0, busy = 0, mix = { gather: 0, explore: 0, boss: 0, build: 0 }; const jobs = m => m < 12 ? { wood: 1 } : m < 30 ? { wood: 1, stone: 1 } : m < 60 ? { wood: 1.5, stone: 1, berry: 1 } : m < 110 ? { wood: 2, stone: 2, berry: 2, treat: 1 } : m < 200 ? { wood: 3, stone: 3, berry: 3, treat: 2, gem: 1.5 } : { wood: 4, stone: 4, berry: 4, treat: 3.5, gem: 3.5 }; // stars at work by minute
+const work = (min, m) => { const w = jobs(m), lv = 1 + .05 * Math.min(12, m / 25); for (const k in w) { let n = Object.values(JOBS).find(j => j.res === k).rate * w[k] * lv * min; if (k === 'treat') { n = Math.min(n, R.berry / 3, Math.max(0, Math.max(60, need.treat || 0) - R.treat)); R.berry -= n * 3; } R[k] += n; } };
+const log = [], had = { st_wood: 1, room: 1 }; let need = {}, builds = [], decoT = 0, lastBoss = 0, sess = 0; const open = () => { const g = GROW[stars]; need = { ...(g?.give || {}) }; builds = []; for (const k in g?.build || {}) { for (let i = had[k] || 0; i < g.build[k]; i++) builds.push(k); had[k] = Math.max(had[k] || 0, g.build[k]); } }; open();
+while (caught < 10 && t < 2000) { const dt = .25; t += dt; sess += dt; if (sess > SESSION) { sess = 0; work(AWAY, t); team.sort((a, b) => b - a); for (let i = 0; i < 2; i++) { let s = 3600; while (team[i] < LEVEL_CAP[stars] && s > 0) { s -= TRAIN(team[i]); team[i]++; } } }
+  work(dt, t); // two at the training yard, about half of the time (he forgets)
+  if (stars > 1) { team.sort((a, b) => a - b); for (let i = 2; i < 4; i++) if (team[i] < LEVEL_CAP[stars]) team[i] = Math.min(LEVEL_CAP[stars], team[i] + dt * 60 * .5 / TRAIN(team[i])); }
+  const g = GROW[stars], awake = BOSS.find((b, i) => i >= caught && WAVES.find(w => w.ids.includes(b.id)).need <= caught), wantB = awake && (!g || (g.bosses || 0) > caught), top = Math.max(...team);
+  if (busy > 0) { busy -= dt; mix[busy0] += dt; continue; }
+  if (wantB && top >= awake.level - 3) { busy = (6 + caught * .5) / (T0 / .5); var busy0 = 'boss'; caught++; for (let i = 0; i < 4; i++) team[i] = Math.min(LEVEL_CAP[stars], team[i] + .7); continue; } // trip, two or three tries
+  if (Math.random() < .055) { busy = 3; busy0 = 'explore'; const i = Math.random() * 4 | 0; team[i] = Math.min(LEVEL_CAP[stars], team[i] + .5); continue; } // wanders off, catches somebody
+  if (R.treat >= 1 + top / 5 && (need.treat || 0) <= 0 && Math.random() < .3) { const i = team.findIndex(l => l < LEVEL_CAP[stars]); if (i >= 0 && R.treat >= 1 + Math.floor(team[i] / 5)) { R.treat -= 1 + Math.floor(team[i] / 5); team[i] = Math.min(LEVEL_CAP[stars], team[i] + 1); } }
+  const b = builds[0]; if (b && Object.entries(cost[b]).every(([k, n]) => R[k] >= n)) { for (const k in cost[b]) R[k] -= cost[b][k]; builds.shift(); busy = .8; busy0 = 'build'; continue; }
+  if ((decoT += dt) > 5 && R.wood + R.stone > 60) { decoT = 0; R.wood *= .75; R.stone *= .75; R.berry *= .9; busy = 1.5; busy0 = 'build'; continue; } // builds for fun, uses a quarter of what he has
+  const lack = b ? { ...cost[b] } : need; let pick = Object.keys(lack).filter(k => HAND[k] && R[k] < lack[k]).sort((a, c) => R[a] / lack[a] - R[c] / lack[c])[0]; if (pick) { R[pick] += HAND[pick] * T0 * dt; mix.gather += dt; } else mix.gather += dt;
+  for (const k in need) { const n = Math.min(R[k], need[k]); if (!b && n > 0) { R[k] -= n; need[k] -= n; } }
+  if (g && !builds.length && Object.values(need).every(n => n < .5) && caught >= (g.bosses || 0)) { log.push([stars + 1, Math.round(t - starAt), Math.round(t), caught, team.map(Math.floor).join('/'), Object.values(R).map(Math.round).join('/')]); starAt = t; stars++; open();  }
+}
+if (run < N - 1) { log.forEach(l => { const q = sum[l[0]] ||= [0, 0]; q[0] += l[1]; q[1] += l[2]; }); tot += t; continue; }
+console.log('average of ' + (N - 1) + ' children: star took/at minute  ' + Object.entries(sum).map(([k, q]) => k + ': ' + Math.round(q[0] / (N - 1)) + '/' + Math.round(q[1] / (N - 1))).join('  ') + '  all ten bosses ' + (tot / (N - 1) / 60).toFixed(1) + ' h\none child:'); console.log('star  took  at(min)  bosses  team  stock wood/stone/berry/gem/treat'); for (const l of log) console.log(l.join('\t')); console.log('all ten bosses after', (t / 60).toFixed(1), 'h of play', Object.entries(mix).map(([k, v]) => k + ' ' + Math.round(v / t * 100) + '%').join(', '));
+}

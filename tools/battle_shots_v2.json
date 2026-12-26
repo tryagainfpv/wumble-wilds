@@ -1,0 +1,155 @@
+[
+{
+"start": true
+},
+{
+"eval": "window.S0=async()=>{G.BY=(await import('./js/data.js')).BY_ID;};S0().then(()=>1)"
+},
+{
+"eval": "G.S.stars=10;G.S.tut=99;G.S.opts.voice=false;G.battle.noSpawn=true;for(const a of [...G.battle.actors])if(a.wild&&!a.boss)G.battle.dismiss(a);for(const [i,l] of [['sizzlet',9],['splashy',9],['galloper',9]])G.newBuddy(i,l);window.T=(yaw,p)=>{G.player.camYaw=G.player.yaw=yaw;G.player.camPitch=p??.3};0"
+},
+{
+"tp": [
+150,
+60
+]
+},
+{
+"t": 1.5
+},
+{
+"eval": "T(0,.32);window.w=G.battle._dbg.addWild(G.BY.sproutle,4,151,69,{mood:'curious',grow:1});G.battle._dbg.startFight(w,G.battle.active);0"
+},
+{
+"t": 2.1
+},
+{
+"eval": "T(0,.32);[w.state,G.battle.active.trap,w.hp]"
+},
+{
+"shot": "v2_battle_fight"
+},
+{
+"eval": "G.battle.dismiss(w);0"
+},
+{
+"tp": [
+-1497,
+264
+]
+},
+{
+"t": 2.5
+},
+{
+"eval": "window.m=G.battle.bossActor('b_mossback');T(Math.atan2(m.pos.x-G.player.pos.x,m.pos.z-G.player.pos.z),.42);[m.woke,m.radius,m.height]"
+},
+{
+"t": 0.3
+},
+{
+"eval": "m.bubble&&(m.bubble.hit=.5);0"
+},
+{
+"shot": "v2_battle_shield"
+},
+{
+"eval": "m.tok=(m.tok||0)+1;for(const z of G.battle._dbg.zones)if(z.on)z.end=0;G.battle._dbg.wearOut(m,5);0"
+},
+{
+"t": 1.4
+},
+{
+"shot": "v2_battle_wornout"
+},
+{
+"eval": "m.worn=0;m.phase=1;G.player.hearts=5;G.battle._dbg.perform(m,'rain');T(Math.atan2(m.pos.x-G.player.pos.x,m.pos.z-G.player.pos.z),.42);0"
+},
+{
+"t": 1.0
+},
+{
+"shot": "v2_battle_rain"
+},
+{
+"tp": [
+2053,
+1070
+]
+},
+{
+"t": 0.5
+},
+{
+"eval": "G.S.bosses={b_mossback:true,b_tidalord:true};0"
+},
+{
+"t": 2.6
+},
+{
+"eval": "m=G.battle.bossActor('b_sphinxy');m.tok=(m.tok||0)+1;for(const z of G.battle._dbg.zones)if(z.on)z.end=0;G.player.hearts=5;G.battle._dbg.wakeBoss(m);G.battle._dbg.perform(m,'quarters');T(Math.atan2(m.pos.x-G.player.pos.x,m.pos.z-G.player.pos.z),.42);[m.asleep,m.woke]"
+},
+{
+"t": 1.4
+},
+{
+"shot": "v2_battle_quarters"
+},
+{
+"eval": "m.tok++;for(const z of G.battle._dbg.zones)if(z.on)z.end=0;m.busy=9;m.cd=9;G.player.hearts=5;0"
+},
+{
+"t": 0.3
+},
+{
+"eval": "G.battle._dbg.perform(m,'waves');T(Math.atan2(m.pos.x-G.player.pos.x,m.pos.z-G.player.pos.z),.5);0"
+},
+{
+"t": 1.35
+},
+{
+"shot": "v2_battle_waves"
+},
+{
+"tp": [
+-347,
+-1632
+]
+},
+{
+"t": 2
+},
+{
+"eval": "m=G.battle.bossActor('b_stormroc');T(Math.atan2(m.pos.x-G.player.pos.x,m.pos.z-G.player.pos.z),.25);[m.asleep,m.domeR]"
+},
+{
+"t": 0.2
+},
+{
+"shot": "v2_battle_sleeping"
+},
+{
+"tp": [
+150,
+60
+]
+},
+{
+"eval": "window.C1=[];const c0=G.hud.card;G.hud.card=o=>{C1.push([o.icon,o.say,(o.img||'').length]);c0(o)};G.S.waves=1;0"
+},
+{
+"t": 2
+},
+{
+"eval": "new Promise(r=>setTimeout(r,800))"
+},
+{
+"t": 1
+},
+{
+"shot": "v2_battle_wakeup"
+},
+{
+"eval": "C1"
+}
+]

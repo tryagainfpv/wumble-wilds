@@ -12,6 +12,7 @@ export function initPlayer(G) {
   const fwd = (o, yaw) => o.set(Math.sin(yaw), 0, Math.cos(yaw));
 
   function mount() {
+    const bz = G.battle.boss && G.battle.active; if (bz) { bz.anim.play('cheer'); G.audio.sfx('fail', { vol: .4 }); G.hud.toast(icon('sword', 64), 0); return; }
     const a = G.battle.getMount(); if (!a) { G.hud.toast(icon('ride', 64), 0); G.audio.sfx('fail'); return; }
     P.ride = a; a.ridden = true; a.vel?.set(0, 0, 0); P.vel.set(0, 0, 0); if (Math.hypot(a.pos.x - P.pos.x, a.pos.z - P.pos.z) > 12 || Math.abs(a.pos.y - P.pos.y) > 6) a.pos.copy(P.pos);
     a.yaw = P.yaw; anim.set('sit'); G.audio.sfx('mount'); G.input.rumble(.4, .4, 120); G.fx.burst(a.pos, { color: '#ffffff', n: 10, kind: 'puff' }); G.emit('mounted', { actor: a });
@@ -22,7 +23,7 @@ export function initPlayer(G) {
     if (!quiet) { anim.play('hop'); G.audio.sfx('jump'); } G.emit('dismounted', {});
   }
   P.dismount = dismount;
-  P.hurt = (n, from) => { if (hurtT > 0 || G.mode !== 'play' || napT > 0) return; hurtT = 1.3; healT = 6; if (P.ride) n *= .5; P.hearts = Math.max(0, P.hearts - n); anim.play('hurt'); G.audio.sfx('hurt'); G.input.rumble(.8, .5, 200); G.fx.shake(.35);
+  P.hurt = (n, from) => { if (hurtT > 0 || G.mode !== 'play' || napT > 0) return; hurtT = 1.3; healT = 4; if (P.ride) n *= .5; P.hearts = Math.max(0, P.hearts - n); anim.play('hurt'); G.audio.sfx('hurt'); G.input.rumble(.8, .5, 200); G.fx.shake(.35);
     if (from) { tmp.copy(P.pos).sub(from).setY(0).normalize(); P.vel.addScaledVector(tmp, 7); P.vel.y = Math.max(P.vel.y, 3.5); } if (P.hearts <= 0) P.nap(); };
   // out of hearts: fall asleep, wake up cosy at home with everything still there
   P.nap = () => { if (napT > 0) return; napT = 3.4; dismount(true); G.mode = 'cut'; anim.set('sleep'); G.audio.sfx('nap'); G.say('Nap time!'); G.hud.fade(1, 1.4); G.emit('nap', {}); };
@@ -31,14 +32,15 @@ export function initPlayer(G) {
   const wish = new THREE.Vector3();
   function wishDir() { const m = I.move, s = Math.sin(P.camYaw), c = Math.cos(P.camYaw); wish.set(s * m.y - c * m.x, 0, c * m.y + s * m.x); return Math.min(1, wish.length()); }
   function bounds(p) { const r = Math.hypot(p.x, p.z), M = 2960; if (r > M) { p.x *= M / r; p.z *= M / r; } }
-  function look2(dt) { const k = P.aiming ? .55 : 1; P.camYaw -= I.look.x * Math.abs(I.look.x) ** .4 * 2.9 * k * dt; P.camPitch = G.clamp(P.camPitch + I.look.y * (G.S.opts.invertY ? -1 : 1) * 1.7 * k * dt, -.75, 1.25); idleLook = Math.abs(I.look.x) + Math.abs(I.look.y) > .02 ? 1.6 : idleLook - dt; }
+  function look2(dt) { const k = P.aiming ? .55 : 1; P.camYaw -= I.look.x * Math.abs(I.look.x) ** .4 * 2.9 * k * dt; P.camPitch = G.clamp(P.camPitch + (G.battle?.boss && idleLook < 0 && !P.aiming ? (.42 - P.camPitch) * .9 * dt : 0) + I.look.y * (G.S.opts.invertY ? -1 : 1) * 1.7 * k * dt, -.75, 1.25); idleLook = Math.abs(I.look.x) + Math.abs(I.look.y) > .02 ? 1.6 : idleLook - dt; }
   function autoCam(yaw, k, dt) { if (!G.build && idleLook < 0 && !P.aiming && Math.hypot(I.move.x, I.move.y) > .3 && I.move.y > -.55) P.camYaw = G.lerpAngle(P.camYaw, yaw, 1 - Math.exp(-dt * k)); }
 
   function walk(dt) {
     const p = P.pos, v = P.vel, mag = wishDir(), g0 = floor(p.x, p.z, p.y), wy = W.water(p.x, p.z), sw = wy > W.height(p.x, p.z, p.y) + 1.05 && p.y < wy - .55 && g0 < wy - 1; 
     if (sw && !P.swimming) { G.audio.sfx('splash'); G.fx.burst(p, { color: '#dff6ff', n: 16, kind: 'splash' }); } P.swimming = sw;
     const run = mag > .85 ? 8.6 : 7.2, max = (sw ? 5.2 : P.aiming ? 3 : run) * mag, acc = P.onGround || sw ? 13 : 5;
-    if (I.pressed('B') && dodgeT < -.35 && P.onGround && !G.build) { dodgeT = .34; if (mag < .1) fwd(wish, P.yaw); else wish.normalize(); v.x = wish.x * 15; v.z = wish.z * 15; hurtT = Math.max(hurtT, .45); anim.play('hop'); G.audio.sfx('whoosh'); G.fx.burst(p, { color: '#fff', n: 6, kind: 'puff' }); } dodgeT -= dt;
+    if (I.pressed('B') && dodgeT < -.45 && !(P.onGround || sw) && !G.build) { dodgeT = 0; G.emit('dodge', { yaw: P.yaw }); } /* in the air only the buddy jumps clear */
+    if (I.pressed('B') && dodgeT < -.45 && (P.onGround || sw) && !G.build) { dodgeT = .34; if (mag < .1) fwd(wish, P.yaw); else wish.normalize(); v.x = wish.x * 15; v.z = wish.z * 15; hurtT = Math.max(hurtT, .45); anim.play('hop'); G.audio.sfx('whoosh'); G.fx.burst(p, { color: '#fff', n: 6, kind: 'puff' }); G.emit('dodge', { yaw: Math.atan2(wish.x, wish.z) }); } dodgeT -= dt;
     if (dodgeT <= 0) { const t = 1 - Math.exp(-acc * dt); v.x += (wish.x * (mag ? max / mag : 0) - v.x) * t; v.z += (wish.z * (mag ? max / mag : 0) - v.z) * t; }
     if (P.aiming) P.yaw = G.lerpAngle(P.yaw, P.camYaw, 1 - Math.exp(-14 * dt)); else if (mag > .1) P.yaw = G.lerpAngle(P.yaw, Math.atan2(wish.x, wish.z), 1 - Math.exp(-13 * dt));
     if (!P.aiming) autoCam(P.yaw, .9, dt);
@@ -64,6 +66,7 @@ export function initPlayer(G) {
     if (I.pressed('Y') || !a.model.parent) { dismount(); return; }
     const inWater = wy > h + .4 && p.y < wy + .3, flying = kind === 'fly' && !P.onGround;
     const max = (kind === 'fly' ? (flying ? 24 + big * 1.1 : 11) : kind === 'swim' ? (inWater ? 21 : 7) : 15.5 + big * .7) * (inWater && kind === 'ground' ? .5 : 1);
+    if (I.pressed('B') && dodgeT < -.45 && !G.build) { dodgeT = .34; hurtT = Math.max(hurtT, .45); if (P.onGround || inWater) { const y = mag > .1 ? Math.atan2(wish.x, wish.z) : a.yaw; a.yaw = y; v.x = Math.sin(y) * 25; v.z = Math.cos(y) * 25; a.anim.play('hop'); G.audio.sfx('whoosh'); } G.emit('dodge', { yaw: a.yaw }); } dodgeT -= dt;
     const cur = Math.hypot(v.x, v.z), want = mag * max; let s = cur + (want - cur) * (1 - Math.exp(-(want > cur ? 2.2 : 3.4) * dt)), turn = 0;
     if (mag > .1) { const ty = Math.atan2(wish.x, wish.z), y0 = a.yaw; a.yaw = G.lerpAngle(a.yaw, ty, 1 - Math.exp(-(flying ? 2.6 : 4.4) * dt)); turn = (a.yaw - y0) / Math.max(dt, .001); }
     lean += (G.clamp(-turn * .16, -.45, .45) * Math.min(1, s / 10) - lean) * (1 - Math.exp(-6 * dt)); v.x = Math.sin(a.yaw) * s; v.z = Math.cos(a.yaw) * s; autoCam(a.yaw, flying ? 1.5 : 1.2, dt);
@@ -90,11 +93,12 @@ export function initPlayer(G) {
   }
 
   // step the camera aside after a throw so the wobbling orb is not hidden behind the child
-  let catchT = 0; G.on('threw', d => { if (d?.target) catchT = 4; });
+  let catchT = 0, bossUp = 0; G.on('threw', d => { if (d?.target) catchT = 4; });
   function camera(dt) {
     const a = P.ride, big = a ? a.sp.size : 1.5, fl = a && a.sp.ride === 'fly' && !P.onGround, cave = W.inCave(P.pos.x, P.pos.z, P.pos.y);
-    let want = P.aiming ? (a ? 4 + big * 1.2 : 4.1) : G.camDist || (a ? 6 + big * (big > 4 ? 1.35 : 1.9) + (fl ? 2 : 0) : G.battle?.inFight ? 7.5 : 6.6 + Math.min(3, Math.max(0, (G.battle?.active?.height || 0) - 2) * .7)); if (cave) want = Math.min(want, 9); dist += (want - dist) * (1 - Math.exp(-5 * dt));
-    const hy = a ? 1.2 + (big > 4 ? big * .25 : 0) : 1.35, side = P.aiming ? .9 : ((catchT -= dt) > 0 || G.battle?.inFight) && !a ? 1.3 : 0, y = P.camYaw, pi = P.camPitch, cp = Math.cos(pi), sp = Math.sin(pi);
+    let want = P.aiming ? (a ? 4 + big * 1.2 : 4.1) : G.camDist || (a ? 6 + big * (big > 4 ? 1.35 : 1.9) + (fl ? 2 : 0) : G.battle?.boss ? 12.5 + G.battle.boss.height * .25 : G.battle?.inFight ? 7.8 : 6.6 + Math.min(3, Math.max(0, (G.battle?.active?.height || 0) - 2) * .7)); if (cave) want = Math.min(want, 9); dist += (want - dist) * (1 - Math.exp(-5 * dt));
+    bossUp += ((G.battle?.boss && !P.aiming ? 2.2 : 0) - bossUp) * (1 - Math.exp(-2.5 * dt)); /* a boss fight: look higher, so its head stays clear of the hearts */
+    const hy = (a ? 1.2 + (big > 4 ? big * .25 : 0) : 1.35) + bossUp, side = P.aiming ? .9 : ((catchT -= dt) > 0 || G.battle?.inFight) && !a ? 1.3 : 0, y = P.camYaw, pi = P.camPitch, cp = Math.cos(pi), sp = Math.sin(pi);
     const bf = G.build ? 2 : 0, fx = P.pos.x - Math.cos(y) * side + (Math.sin(P.yaw) - Math.sin(y) * 1.2) * bf, fz = P.pos.z + Math.sin(y) * side + (Math.cos(P.yaw) - Math.cos(y) * 1.2) * bf /* building: keep the ghost piece clear of the picture strip */, fy = P.pos.y + hy; if (Math.hypot(look.x - fx, look.z - fz) > 30 || camPos.x > 1e8) look.set(fx, fy, fz); const k = 1 - Math.exp(-(a ? 16 : 18) * dt); look.x += (fx - look.x) * (a ? 1 : k); look.z += (fz - look.z) * (a ? 1 : k); look.y += (fy - look.y) * (1 - Math.exp(-(P.onGround ? 9 : 14) * dt)); if (Math.abs(look.y - fy) > 3) look.y = fy + Math.sign(look.y - fy) * 3;
     // pull in when ground or roof is in the way
     let d = dist; for (let i = 1; i <= 7; i++) { const t = dist * i / 7, x = look.x - Math.sin(y) * cp * t, z = look.z - Math.cos(y) * cp * t, yy = look.y + sp * t; if (yy < W.height(x, z, look.y) + .3 && sp > -.2 || yy > W.ceiling(x, z, look.y) - .4) { d = Math.max(1.6, dist * (i - 1) / 7); break; } }

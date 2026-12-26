@@ -29,11 +29,11 @@ export const RES = {
 };
 // Jobs. A job happens at a station the player builds. rate = items per minute for a worker with 1 star (2 stars x2, 3 stars x3)
 export const JOBS = {
-  chop: { res: 'wood',  station: 'st_wood',  rate: 6, say: 'chop wood' },
-  mine: { res: 'stone', station: 'st_stone', rate: 6, say: 'dig stone' },
-  farm: { res: 'berry', station: 'st_berry', rate: 6, say: 'grow berries' },
-  dig:  { res: 'gem',   station: 'st_gem',   rate: 2, say: 'find gems' },
-  cook: { res: 'treat', station: 'st_cook',  rate: 2, uses: { berry: 3 }, say: 'cook treats' },
+  chop: { res: 'wood',  station: 'st_wood',  rate: 4, say: 'chop wood' },
+  mine: { res: 'stone', station: 'st_stone', rate: 4, say: 'dig stone' },
+  farm: { res: 'berry', station: 'st_berry', rate: 4, say: 'grow berries' },
+  dig:  { res: 'gem',   station: 'st_gem',   rate: 1.5, say: 'find gems' },
+  cook: { res: 'treat', station: 'st_cook',  rate: 1.5, uses: { berry: 3 }, say: 'cook treats' },
 };
 
 // Biomes and where they are. tier = how strong wild wumbles are there (1 easy .. 5 hard). Environment shapes the land to match.
@@ -116,16 +116,16 @@ export const SPECIES = [
 // ---- 10 bosses: huge, one each, stay near their lair, all rideable once caught ----
 const boss = (id, name, type, plan, size, biome, x, z, level, moves, ride, look, colors) =>
   SPECIES.push(S(id, name, type, plan, size, [biome], 5, 'fight', { moves, ride, look, colors, boss: true, x, z, level }));
-boss('b_mossback','Big Mossback','grass','quad',6,'forest',-1500,250,8,['stomp','leaf','rockthrow'],'ground','giant gentle turtle-bear with a whole garden and a little tree on its back',['#6b8f4a','#a8713c','#ffd84a']);
-boss('b_tidalord','Whalebert','water','fish',7,'lake',1000,-520,12,['wave','bubble','bonk'],'swim','enormous happy whale with a fountain and coral crown',['#2f7fd0','#e8f8ff','#ff8a7a']);
-boss('b_shellking','King Clampo','water','bug',6,'beach',250,2300,14,['wave','spikes','stomp'],'ground','colossal hermit crab living in a sandcastle palace',['#ff7a5c','#ffe2a8','#45c9d8']);
-boss('b_gemgolem','Gemgantua','rock','golem',7,'cave',-1900,-550,18,['rockthrow','punch','sparkle'],'ground','cave golem studded with rainbow crystals',['#5a4f7a','#46e6e8','#ff7fd0']);
-boss('b_sphinxy','Sandphinx','fairy','quad',7,'desert',2050,1050,20,['sparkle','rockthrow','stomp'],'ground','regal cat statue come alive with golden headdress',['#f0c060','#3f7fd8','#ff9ac8']);
-boss('b_stormroc','Stormroc','electric','bird',7,'mountain',-350,-1650,24,['zap','gust','stomp'],'fly','thunderbird with cloud wings that crackle',['#5b6bd0','#ffe03a','#eef2ff']);
-boss('b_nightjester','Boo Regard','ghost','blob',7,'spooky',-1950,1550,26,['spook','sparkle','gust'],'fly','king-size ghost with a crooked crown and patched cloak',['#6a48b8','#f3ecff','#ffd34a']);
-boss('b_ironrex','Clankasaur','steel','biped',8,'desert',2350,350,28,['spikes','punch','stomp'],'ground','toy-like robot dinosaur with big rivets and a wind-up key',['#93a2b5','#ff6b4a','#ffd34a']);
-boss('b_frostmammoth','Frostusk','ice','quad',8,'snow',-950,-2250,32,['icebreath','stomp','spikes'],'ground','snowy mammoth with giant icicle tusks',['#e6f6ff','#6fb2e8','#5a6fa0']);
-boss('b_volcadragon','Emberwyrm','dragon','dragon',9,'volcano',1950,-1900,40,['dragonfire','ember','gust','stomp'],'fly','the great lava dragon with glowing belly and huge wings',['#a02c2a','#ff9a2e','#ffe08a']);
+boss('b_mossback','Big Mossback','grass','quad',6,'forest',-1500,250,10,['stomp','leaf','rockthrow'],'ground','giant gentle turtle-bear with a whole garden and a little tree on its back',['#6b8f4a','#a8713c','#ffd84a']);
+boss('b_tidalord','Whalebert','water','fish',7,'lake',1000,-520,13,['wave','bubble','bonk'],'swim','enormous happy whale with a fountain and coral crown',['#2f7fd0','#e8f8ff','#ff8a7a']);
+boss('b_shellking','King Clampo','water','bug',6,'beach',250,2300,17,['wave','spikes','stomp'],'ground','colossal hermit crab living in a sandcastle palace',['#ff7a5c','#ffe2a8','#45c9d8']);
+boss('b_gemgolem','Gemgantua','rock','golem',7,'cave',-1900,-550,20,['rockthrow','punch','sparkle'],'ground','cave golem studded with rainbow crystals',['#5a4f7a','#46e6e8','#ff7fd0']);
+boss('b_sphinxy','Sandphinx','fairy','quad',7,'desert',2050,1050,22,['sparkle','rockthrow','stomp'],'ground','regal cat statue come alive with golden headdress',['#f0c060','#3f7fd8','#ff9ac8']);
+boss('b_stormroc','Stormroc','electric','bird',7,'mountain',-350,-1650,26,['zap','gust','stomp'],'fly','thunderbird with cloud wings that crackle',['#5b6bd0','#ffe03a','#eef2ff']);
+boss('b_nightjester','Boo Regard','ghost','blob',7,'spooky',-1950,1550,29,['spook','sparkle','gust'],'fly','king-size ghost with a crooked crown and patched cloak',['#6a48b8','#f3ecff','#ffd34a']);
+boss('b_ironrex','Clankasaur','steel','biped',8,'desert',2350,350,32,['spikes','punch','stomp'],'ground','toy-like robot dinosaur with big rivets and a wind-up key',['#93a2b5','#ff6b4a','#ffd34a']);
+boss('b_frostmammoth','Frostusk','ice','quad',8,'snow',-950,-2250,38,['icebreath','stomp','spikes'],'ground','snowy mammoth with giant icicle tusks',['#e6f6ff','#6fb2e8','#5a6fa0']);
+boss('b_volcadragon','Emberwyrm','dragon','dragon',9,'volcano',1950,-1900,45,['dragonfire','ember','gust','stomp'],'fly','the great lava dragon with glowing belly and huge wings',['#a02c2a','#ff9a2e','#ffe08a']);
 export const BY_ID = Object.fromEntries(SPECIES.map(s => [s.id, s]));
 
 // Moves. kind: melee (needs to be close) | shot (projectile) | wave (ring/cone around or ahead). power is a base number.
@@ -142,6 +142,7 @@ export const PIECES = [
   { id:'st_wood', tab:'work', size:[4,4], cost:{wood:5}, job:'chop', slots:2 }, { id:'st_stone', tab:'work', size:[4,4], cost:{wood:10}, job:'mine', slots:2 },
   { id:'st_berry', tab:'work', size:[4,4], cost:{wood:10}, job:'farm', slots:2 }, { id:'st_gem', tab:'work', size:[4,4], cost:{wood:15,stone:15}, job:'dig', slots:2 },
   { id:'st_cook', tab:'work', size:[4,4], cost:{wood:10,stone:20}, job:'cook', slots:2 },
+  { id:'st_gym', tab:'work', size:[4,4], cost:{wood:20,stone:10}, job:'train', slots:2 }, // fighters train here, up to the Home Tree's limit
   // house parts (tab 2)
   { id:'room', tab:'house', cost:{wood:14}, kind:'cell' }, // a whole little house in one press, made of the pieces below
   { id:'floor', tab:'house', cost:{wood:2}, kind:'floor' }, { id:'wall', tab:'house', cost:{wood:2}, kind:'edge' }, { id:'window', tab:'house', cost:{wood:3}, kind:'edge' }, { id:'door', tab:'house', cost:{wood:3}, kind:'edge' },
@@ -158,5 +159,27 @@ export const PIECES = [
 for (const s of SPECIES) if (s.boss) PIECES.push({ id: 'trophy_' + s.id, tab: 'trophy', cost: { stone: 10 }, kind: 'cell', needsBoss: s.id }); // golden statue
 
 // Stats at a level. Used by battle and menus
-export const statsAt = (sp, lvl) => { const b = sp.boss ? 3.2 : 1; const t = 1 + (sp.tier - 1) * .12; return { hp: Math.round((34 + lvl * 7) * t * b), atk: (1 + lvl * .085) * t * (sp.boss ? 1.25 : 1), speed: 5 + sp.size * .5 }; };
+// wildBoss: a boss guarding its lair is far stronger than the same one as a friend
+export const statsAt = (sp, lvl, wildBoss) => { const b = !sp.boss ? 1 : wildBoss ? 3.2 : 1.5; const t = 1 + (sp.tier - 1) * .12; return { hp: Math.round((34 + lvl * 7) * t * b), atk: (1 + lvl * .085) * t * (sp.boss ? wildBoss ? 1.25 : 1.1 : 1), speed: 5 + sp.size * .5 }; };
 export const TIER_LEVELS = { 1: [1, 4], 2: [5, 9], 3: [10, 16], 4: [17, 25], 5: [26, 36] };
+
+// ---- The Home Tree: the one thing that makes everybody stronger ----
+// It stands in the middle of home and grows from 1 to 10 stars. Wumbles can never be a higher level than LEVEL_CAP of its stars.
+// GROW[stars] = what it wants for the next star: build = pieces standing at home, bosses = bosses caught so far, give = things handed to the tree
+export const LEVEL_CAP = [0, 5, 10, 14, 18, 22, 26, 31, 36, 42, 50];
+export const GROW = [null,
+  { build: { st_wood: 1, room: 2 }, give: { wood: 60, berry: 25 } },
+  { build: { st_stone: 1, st_berry: 1, st_gym: 1, campfire: 1 }, give: { wood: 120, stone: 100 } },
+  { build: { st_cook: 1, bed: 1, flowers: 2 }, bosses: 1, give: { stone: 220, berry: 160 } },
+  { build: { c_room: 3, slide: 1, tree: 2 }, bosses: 2, give: { wood: 550, stone: 550, treat: 15 } },
+  { build: { st_gem: 1, lamp: 2, trampoline: 1 }, bosses: 3, give: { berry: 800, gem: 120 } },
+  { build: { c_tower: 2, fountain: 1, room: 6 }, bosses: 5, give: { wood: 1750, gem: 290, treat: 70 } },
+  { build: { swing: 1, flag: 3, c_room: 6 }, bosses: 6, give: { stone: 2600, berry: 1200, gem: 410 } },
+  { build: { c_room: 10, balloon: 1, st_gym: 2 }, bosses: 8, give: { wood: 3300, gem: 480, treat: 140 } },
+  { build: { crystal_arch: 1, fountain: 2, c_tower: 4 }, bosses: 9, give: { stone: 3000, berry: 2500, gem: 600, treat: 150 } },
+];
+// Bosses wake up in groups. need = bosses caught before this group wakes
+export const WAVES = [
+  { need: 0, ids: ['b_mossback', 'b_tidalord'] }, { need: 2, ids: ['b_shellking', 'b_gemgolem', 'b_sphinxy'] },
+  { need: 5, ids: ['b_stormroc', 'b_nightjester', 'b_ironrex'] }, { need: 8, ids: ['b_frostmammoth', 'b_volcadragon'] },
+];

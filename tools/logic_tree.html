@@ -1,0 +1,10 @@
+<body style="background:#8edcff;margin:0"><script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script><script type="module">
+import * as THREE from 'three'; import { makeHomeTree, makePiece } from '../js/props.js'; import { icon } from '../js/icons.js';
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(1500, 900); document.body.append(R.domElement); R.setClearColor('#8edcff'); R.autoClear = false; R.clear();
+const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#ffffff', '#b8a8ff', 1.7)); const k = new THREE.DirectionalLight('#fff3d8', 2.3); k.position.set(-3, 5, 6); S.add(k); const out = [];
+const shot = (o, i, h, n = 6, y0 = .45) => { S.add(o); const c = new THREE.PerspectiveCamera(30, 250 / 300, .1, 200); const d = h * 2.35; c.position.set(d * .12, h * .5 + d * .1, d); c.lookAt(0, h * y0, 0); R.setViewport(i % 6 * 250, 900 - 300 * (Math.floor(i / 6) + 1), 250, 300); R.render(S, c); let t = 0; o.traverse(m => { if (m.isMesh) t += m.geometry.index.count / 3; }); out.push(t); S.remove(o); };
+for (let i = 1; i <= 10; i++) { const g = makeHomeTree(i), b = new THREE.Box3().setFromObject(g); shot(g, i - 1, b.max.y * 1.02, 6, .48); out.push([+b.max.x.toFixed(1), +b.max.y.toFixed(1)].join('/')); }
+shot(makePiece('st_gym'), 10, 4, 6, .35); const b = makePiece('st_gym'); b.rotation.y = -.7; shot(b, 11, 4, 6, .35);
+const z = makeHomeTree(10); S.add(z); const c = new THREE.PerspectiveCamera(40, 750 / 300, .1, 200); c.position.set(3, 2.2, 13); c.lookAt(0, 4.4, 0); R.setViewport(0, 0, 750, 300); R.render(S, c); S.remove(z); const z2 = makeHomeTree(5); S.add(z2); c.position.set(2, 2.2, 9); c.lookAt(0, 3, 0); R.setViewport(750, 0, 500, 300); c.aspect = 5 / 3; c.updateProjectionMatrix(); R.render(S, c);
+document.body.insertAdjacentHTML('beforeend', `<div style="position:absolute;right:0;bottom:0;width:240px">${['train', 'tree_home', 'lock', 'shield'].map(n => icon(n, 110)).join('')}</div>`); window.done = out.join(' ');
+</script>
